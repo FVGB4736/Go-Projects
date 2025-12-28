@@ -4,8 +4,10 @@ tmp_dir = "tmp"
 
 [build]
 args_bin = []
-bin = "./tmp/main"
-cmd = "go build -o ./tmp/main ./cmd/api"
+# 直接指定 Windows 要產生 main.exe
+bin = "./tmp/main.exe"
+# 編譯指令（根據你的專案結構調整）
+cmd = "go build -o ./tmp/main.exe ./cmd/api"
 delay = 1000
 exclude_dir = ["assets", "tmp", "vendor", "testdata"]
 exclude_file = []
