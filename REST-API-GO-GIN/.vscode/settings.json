@@ -1,0 +1,11 @@
+{
+    "sqltools.useNodeRuntime": true,
+    "sqltools.connections": [
+        {
+            "previewLimit": 50,
+            "driver": "SQLite",
+            "database": "${workspaceFolder:REST-API-GO-GIN}/data.db",
+            "name": "REST-API-GO-GIN_DB"
+        }
+    ]
+}

@@ -1,0 +1,111 @@
+basePath: /api/v1
+definitions:
+  cmd_api.loginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  cmd_api.registerRequest:
+    properties:
+      email:
+        type: string
+      name:
+        minLength: 2
+        type: string
+      password:
+        minLength: 8
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: 這是一個使用 Gin 框架開發的 REST API 範例專案
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: REST API in Go Gin
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: 驗證電子郵件與密碼，成功後發放 JWT Token
+      parameters:
+      - description: 登入資料
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/cmd_api.loginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 回傳 Token 與使用者資訊
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: 帳號或密碼錯誤
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 使用者登入
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: 建立新的使用者帳號，密碼會經過 bcrypt 加密儲存
+      parameters:
+      - description: 註冊資料
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/cmd_api.registerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 註冊成功訊息
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: 無效的輸入資料
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 伺服器內部錯誤
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 使用者註冊
+      tags:
+      - auth
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

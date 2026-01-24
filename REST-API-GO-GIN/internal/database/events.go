@@ -17,7 +17,7 @@ type Event struct {
 	Name        string `json:"name" binding:"required" min:"1" max:"100"`
 	Discription string `json:"discription" binding:"required" min:"1" max:"500"`
 	Date        string `json:"date" binding:"required" example:"2023-12-31" format:"date"`
-	location    string `json:"location" binding:"required" min:"1" max:"200"`
+	Location    string `json:"location" binding:"required" min:"1" max:"200"`
 }
 
 func (m *EventModel) Insert(event *Event) error {
@@ -33,7 +33,8 @@ func (m *EventModel) Insert(event *Event) error {
 	// 使用 $1, $2 (PostgreSQL) 或 ? (MySQL/SQLite) 作為佔位符，防止 SQL 注入
 	query := `
 		INSERT INTO events (owner_id, name, description, date, location)
-		VALUES ($1, $2, $3, $4, $5)`
+		VALUES ($1, $2, $3, $4, $5)
+		RETURNING id`
 
 	// 4. 準備參數 (從傳進來的 event 指標中取值)
 	args := []any{
@@ -41,7 +42,7 @@ func (m *EventModel) Insert(event *Event) error {
 		event.Name,
 		event.Discription,
 		event.Date,
-		event.location,
+		event.Location,
 	}
 
 	// 5. 執行 SQL (使用 ExecContext 或 QueryRowContext)
@@ -96,7 +97,7 @@ func (m *EventModel) GetAll() ([]*Event, error) {
 			&event.Name,
 			&event.Discription,
 			&event.Date,
-			&event.location,
+			&event.Location,
 		)
 		if err != nil {
 			return nil, err
@@ -136,7 +137,7 @@ func (m *EventModel) Get(id int) (*Event, error) {
 		&event.Name,
 		&event.Discription,
 		&event.Date,
-		&event.location,
+		&event.Location,
 	)
 
 	// 5. 錯誤處理 (這是最重要的一步)
@@ -171,7 +172,7 @@ func (m *EventModel) Update(event *Event) error {
 		event.Name,
 		event.Discription,
 		event.Date,
-		event.location,
+		event.Location,
 		event.Id, // 對應 $6
 	}
 

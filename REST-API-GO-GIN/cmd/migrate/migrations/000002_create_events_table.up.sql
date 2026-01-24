@@ -4,6 +4,6 @@ CREATE TABLE events (
     name TEXT NOT NULL,
     description TEXT NOT NULL,
     date DATETIME NOT NULL,
-    loaction TEXT NOT NULL,
+    location TEXT NOT NULL,
     FOREIGN KEY(owner_id) REFERENCES users(id) ON DELETE CASCADE
 )

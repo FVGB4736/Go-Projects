@@ -5,10 +5,10 @@ import (
 	"log"
 	"os"
 
-	"github.com/golang-migrate/migrate/v4"                          // 主遷移套件，相當於 Flyway/Liquibase 的核心
-	Sqlite3 "github.com/golang-migrate/migrate/v4/database/sqlite3" // SQLite 資料庫驅動（golang-migrate 專用），用別名 Sqlite3 是因為原套件名小寫（私有）
-	"github.com/golang-migrate/migrate/v4/source/file"              // 遷移檔案的來源驅動：從本地檔案夾讀取 .up.sql 和 .down.sql
-	_ "modernc.org/sqlite"                                          // SQLite 底層驅動，前面加 _ 是為了觸發它的 init() 註冊自己（前面已詳細解釋）
+	"github.com/golang-migrate/migrate/v4"                        // 主遷移套件，相當於 Flyway/Liquibase 的核心
+	Sqlite "github.com/golang-migrate/migrate/v4/database/sqlite" // SQLite 資料庫驅動（純 Go 版），避免 CGO 需求
+	"github.com/golang-migrate/migrate/v4/source/file"            // 遷移檔案的來源驅動：從本地檔案夾讀取 .up.sql 和 .down.sql
+	_ "modernc.org/sqlite"                                        // SQLite 底層驅動
 )
 
 func main() {
@@ -21,7 +21,7 @@ func main() {
 	direction := os.Args[1]
 
 	// 開啟 SQLite 資料庫連線（檔案路徑 ./data.db）
-	// "sqlite3" 是驅動名稱，因為前面 _ "github.com/mattn/go-sqlite3" 已經註冊過了
+	// 使用 "sqlite" 驅動（modernc.org/sqlite），這是一個純 Go 實作，不需要 CGO
 	db, err := sql.Open("sqlite", "./data.db")
 	if err != nil {
 		log.Fatal(err)
@@ -29,8 +29,7 @@ func main() {
 	defer db.Close() // 程式結束前關閉連線
 
 	// 建立 golang-migrate 專用的 SQLite 資料庫實例（driver instance）
-	// 需要用別名 Sqlite3 呼叫，因為原套件名小寫（Go 存取控制規則）
-	instance, err := Sqlite3.WithInstance(db, &Sqlite3.Config{})
+	instance, err := Sqlite.WithInstance(db, &Sqlite.Config{})
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -44,8 +43,8 @@ func main() {
 	}
 
 	// 建立 migrate 核心物件
-	// 參數：source driver 名稱 ("file")、source 實例、database driver 名稱 ("sqlite3")、database 實例
-	m, err := migrate.NewWithInstance("file", fSrc, "sqlite3", instance)
+	// 參數：source driver 名稱 ("file")、source 實例、database driver 名稱 ("sqlite")、database 實例
+	m, err := migrate.NewWithInstance("file", fSrc, "sqlite", instance)
 	if err != nil {
 		log.Fatal(err)
 	}
